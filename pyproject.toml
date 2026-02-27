@@ -1,0 +1,60 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "anamnese-generator-api"
+version = "0.1.0"
+description = "FastAPI-based API that turns a FHIR QuestionnaireResponse into a German anamnesis text."
+readme = "README.md"
+requires-python = ">=3.9"
+authors = [
+  { name = "Daniel Sperber" }
+]
+license = { text = "Proprietary" }
+keywords = ["fastapi", "fhir", "questionnaire", "anamnesis", "medical"]
+
+# Core (always-installed) dependencies – mirrors requirements.txt minus commented lines
+dependencies = [
+  "fastapi",
+  "uvicorn[standard]",
+  "fhir.resources",
+  "pydantic",
+]
+
+[project.optional-dependencies]
+# Optional LLM / HF stack
+llm = [
+  "transformers",
+  "torch",
+]
+
+[project.urls]
+"Homepage" = "https://example.com/anamnese-generator-api"
+
+[tool.setuptools]
+package-dir = {"" = "app"}
+
+[tool.setuptools.packages.find]
+where = ["app"]
+
+[tool.ruff]
+line-length = 88
+target-version = "py39"
+select = ["E", "F", "W"]
+ignore = [
+  "E501", # line too long (often delegated to formatter)
+]
+
+[tool.ruff.isort]
+known-first-party = ["api", "core", "models", "services"]
+
+[tool.pyright]
+pythonVersion = "3.9"
+pythonPlatform = "Windows"
+# Adjust these paths if you later add a top-level src/ layout
+include = ["app"]
+# Keep it relatively forgiving to start
+typeCheckingMode = "basic"
+reportMissingImports = "warning"
+reportMissingTypeStubs = "none"
