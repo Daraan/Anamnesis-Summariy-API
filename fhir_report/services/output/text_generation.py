@@ -2,8 +2,9 @@ import logging
 from typing import TYPE_CHECKING, Optional
 
 from fhir_report.core.config import settings as _default_settings
+from fhir_report.core.types import Strings
 from fhir_report.services.fhir_parser import ParsedMedicalData
-from fhir_report.services.output.text_preprocessing import PromptBuilder, SimplePrompt, FHIRtoPrompt
+from fhir_report.services.output.text_preprocessing import FHIRtoPrompt, PromptBuilder, SimplePrompt
 
 if TYPE_CHECKING:
     from transformers import Pipeline
@@ -55,8 +56,20 @@ class AnamnesisTextGenerator:
         """Generate a German medical narrative from parsed medical data."""
         if self._pipeline is not None:
             prompt = self._build_prompt(data)
-            kwargs.setdefault("max_new_tokens", 640)
-            outputs = self._pipeline(prompt, num_return_sequences=1, **kwargs)
+            logger.info("Model prompt:\n%s", prompt)
+            # TODO: Make default settings customizable
+            outputs = self._pipeline(
+                prompt,
+                max_new_tokens=200,
+                min_new_tokens=10,
+                # do_sample=True,
+                num_return_sequences=1,
+                num_beams=1,
+                length_penalty=-0.05,  # encourage shorter outputs
+                # stop_strings=["Anamnese:"], # avoid repetition if model echoes
+                **kwargs,
+            )
+
             text = outputs[0]["generated_text"]
             return text.strip()
 

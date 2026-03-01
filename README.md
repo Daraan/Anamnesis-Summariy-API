@@ -1,63 +1,115 @@
-# Anamnese Generator API
+# Anamnesis Generator API
 
-FastAPI-basierte Referenzanwendung, die einen FHIR `QuestionnaireResponse` per REST-API entgegennimmt
-und daraus einen deutschsprachigen medizinischen Anamnesetext generiert (Prototyp).
+FastAPI‑based reference application that accepts a FHIR `QuestionnaireResponse` via a REST API
+and generates a German medical anamnesis text (narrative summary).
 
-## Architektur
+---
 
-- **Input-Verarbeitung (FHIR)**: `app/services/fhir_parser.py` nutzt die Python-Bibliothek `fhir.resources`,
-  um einen `QuestionnaireResponse` zu validieren und für weitere Verarbeitung aufzubereiten.
-- **Textgenerierung**: `app/services/text_generation.py` kapselt die Erzeugung eines
-  zusammenhängenden deutschen Anamnesetextes. Optional kann ein HuggingFace-Transformers-Modell
-  über `settings.hf_model_name` eingebunden werden; ansonsten wird ein einfacher
-  Platzhaltertext erzeugt.
-- **REST-API**: `app/main.py` definiert die FastAPI-Anwendung, `app/api/routes.py` stellt den
-  POST-Endpunkt `/api/anamnese` bereit.
+## Quickstart
 
-## Installation
+### 1. Environment & installation
 
 ```bash
-pip install -r requirements.txt
+python -m venv .venv
+source .venv/bin/activate  # Windows: .venv\Scripts\activate
+
+# App + Uvicorn + optional LLM stack
+pip install .[server,llm]
 ```
 
-Hinweis: `transformers` und `torch` können je nach Plattform groß sein; bei Problemen können Sie
-sie vorübergehend aus `requirements.txt` entfernen und nur mit dem Fallback-Textgenerator arbeiten.
-
-## Starten des Servers
+### 2. Start the API server
 
 ```bash
-uvicorn app.main:app --reload
+uvicorn fhir_report.main:app --reload
 ```
 
-Der Dienst läuft dann standardmäßig unter `http://127.0.0.1:8000`.
+The service will be available at `http://127.0.0.1:8000` with the main endpoint
+`POST /api/anamnese`.
 
-## Beispiel-Request
+Note: On the first start, a HuggingFace model may be downloaded
+(configured in `fhir_report/core/config.py`).
+
+### 3. Simple tests with `python test.py`
+
+In a second terminal (with the virtual environment activated):
 
 ```bash
-curl -X POST "http://127.0.0.1:8000/api/anamnese" \
-  -H "Content-Type: application/json" \
-  -d '{
-    "questionnaire_response": {
-      "resource": {
-        "resourceType": "QuestionnaireResponse",
-        "status": "completed",
-        "item": []
-      }
-    }
-  }'
+python test.py 1      # send the first sample case
+python test.py all    # send all cases from tests/input.json
 ```
 
-Die Antwort enthält ein JSON-Objekt der Form:
+The helper script `test.py` reads sample payloads from `tests/input.json`
+and posts them to `http://127.0.0.1:8000/api/anamnese`. The responses are printed
+in a human‑readable form on the console.
+
+---
+
+## Project structure (overview)
+
+```text
+.
+├── fhir_report/
+│   ├── main.py                 # FastAPI app factory, router wiring, model download
+│   ├── _load_model.py          # Helper to download the HF model
+│   ├── core/
+│   │   ├── config.py           # Central settings (model name, debug flag, timeouts)
+│   │   └── types.py            # Small shared type helpers
+│   ├── frontend/
+│   │   ├── api/routes.py       # REST endpoint /api/anamnese
+│   │   └── models/
+│   │       └── questionnaire_response.py  # Pydantic request/response models
+│   └── services/
+│       ├── fhir_parser.py      # ParsedMedicalData: FHIR → internal representation
+│       └── output/
+│           ├── text_preprocessing.py  # Prompt construction from FHIR data
+│           └── text_generation.py     # AnamnesisTextGenerator (HF or fallback mode)
+├── tests/
+│   ├── input.json              # Sample request payloads
+│   └── test_app.py             # Basic API tests / experiments
+└── test.py                     # CLI helper posting cases from tests/input.json
+```
+
+---
+
+## Architecture
+
+- **Input processing (FHIR)**: `fhir_report/services/fhir_parser.py` uses the
+  `fhir.resources` library to validate a `QuestionnaireResponse` and convert it into
+  the internal `ParsedMedicalData` model.
+- **Text generation**: `fhir_report/services/output/text_generation.py` encapsulates
+  the generation of the German anamnesis text. If a HuggingFace model is configured,
+  it is used via `transformers.pipeline`; otherwise a deterministic fallback text
+  generator is used.
+- **REST API**: `fhir_report/main.py` creates the FastAPI application and mounts the
+  router from `fhir_report/frontend/api/routes.py`. The router exposes the POST
+  endpoint `/api/anamnese`, which accepts an `AnamnesisRequest` and returns an
+  `AnamnesisResponse`.
+
+---
+
+## Example request
+
+See `tests/input.json` for example payloads.
+
+The response is a JSON object of the form:
 
 ```json
 {
-  "text": "... generierter deutscher Anamnese-Text ..."
+  "text": "... generated German anamnesis text ...",
+  "_debug": {
+    "prompt": "...",
+    "model": "..."
+  }
 }
 ```
 
-## Weiteres Vorgehen
+The optional `_debug` field is only present when `settings.debug` is enabled
+and can be used to inspect the constructed prompt and model configuration.
 
-- Erweiterung von `ParsedMedicalData` in `fhir_parser.py` um strukturierte Felder
-  (aktuelle Beschwerden, Vorerkrankungen, Risikofaktoren, etc.).
-- Regelbasierte oder ML-basierte Nutzung dieser Struktur in `AnamnesisTextGenerator`.
-- Einbindung und Feintuning eines geeigneten deutschen HuggingFace-Modells.
+---
+
+## Possible next steps
+
+- Select a fitting German‑language or multilingual model.
+- Possibly finetune a model on German medical text (if a suitable one is not available off‑the‑shelf) or finetune on the specific prompt style (Avoid concrete terms to avoid hallucinations).
+- Improve the prompt engineering and preprocessing logic to better extract and structure the relevant information from the FHIR data.

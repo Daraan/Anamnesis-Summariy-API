@@ -25,6 +25,8 @@ class Strings(str, Enum):
     ANSWER_DELIMITER = "; "
     DELIMITER = ": "
 
+    PROMPT_END = "<|endofprompt|>"
+
     # Boolean answers
     YES = "Ja"
     NO = "Nein"

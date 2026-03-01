@@ -31,3 +31,8 @@ class AnamnesisResponse(BaseModel):
     """
 
     text: str = Field(..., description="Die generierte Anamnese als Fließtext.")
+    debug_output: "dict[str, Any] | None " = Field(
+        default=None,
+        alias="_debug",
+        description="Optional debug output for troubleshooting.",
+    )

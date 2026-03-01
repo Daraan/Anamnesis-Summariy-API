@@ -14,10 +14,11 @@ logger = logging.getLogger(__name__)
 _DEFAULT_TEMPLATE = (
     "Erstelle eine strukturierte, professionelle medizinische Anamnese auf Deutsch "
     "basierend auf den folgenden Fragebogen-Antworten im FHIR-Format. "
-    "Benutze geschlechtsspeziefische Ansprache für {gender}."
-    "Fasse Vorgeschichte, aktuelle Beschwerden, relevante Vorerkrankungen und Risikofaktoren zusammen.\n\n"
-    "Fragebogen (QuestionnaireResponse): {questionnaire}\n\n"
-    "Anamnese:"
+    "Benutze geschlechtsspeziefische Ansprache für {gender} im Bezug auf die Patientin oder den Patienten.\n"
+    # "Fasse Vorgeschichte, aktuelle Beschwerden, relevante Vorerkrankungen und Risikofaktoren zusammen.\n\n"
+    "Fragebogen: {questionnaire}\n\n"
+    "Anamnese:\n"
+    # + Strings.PROMPT_END
 )
 
 
@@ -78,6 +79,9 @@ class FHIRtoPrompt(PromptBuilder):
             # Example: extract only the question text and answer values
             question_text = item.text
             answers = []
+            if not question_text:
+                logger.warning("Question text is missing for an item %r")
+                continue
             quest_infos.append((question_text, answers))
             if not item.answer:
                 answers.append(Strings.NO_ANSWER)
@@ -116,6 +120,8 @@ class FHIRtoPrompt(PromptBuilder):
         # Build output.  # TODO: Could do this like a generator
         output = ""
         for question_text, answers in quest_infos:
+            logger.info("question_text: %s, answers: %s", question_text, answers)
+            assert question_text is not None
             output += self._format_question_answers(question_text, answers) + Strings.NEXT_QUESTION_DELIMITER
 
         return output
