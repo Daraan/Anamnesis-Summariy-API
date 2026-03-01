@@ -1,28 +1,30 @@
 """Simple helper script to post sample inputs to the local API."""
 
+# ruff: noqa: TRY003, BLE
+
 from __future__ import annotations
 
 import argparse
 import json
 from pathlib import Path
-from typing import Any, Dict, List
+from typing import Any
 
 import requests
 
 DEFAULT_ENDPOINT = "http://127.0.0.1:8000/api/anamnese"
 
 
-def load_cases(path: Path) -> List[Dict[str, Any]]:
+def load_cases(path: Path) -> list[dict[str, Any]]:
     with path.open("r", encoding="utf-8") as f:
         data = json.load(f)
 
     if not isinstance(data, list):
-        raise ValueError("input.json must contain a JSON array")
+        raise TypeError("input.json must contain a JSON array")
 
     return data
 
 
-def normalize_payload(entry: Dict[str, Any]) -> Dict[str, Any]:
+def normalize_payload(entry: dict[str, Any]) -> dict[str, Any]:
     questionnaire = entry.get("questionnaireResponse")
 
     if isinstance(questionnaire, str):
@@ -34,7 +36,7 @@ def normalize_payload(entry: Dict[str, Any]) -> Dict[str, Any]:
     }
 
 
-def post_case(payload: Dict[str, Any], endpoint: str) -> Dict[str, Any]:
+def post_case(payload: dict[str, Any], endpoint: str) -> dict[str, Any]:
     response = requests.post(endpoint, json=payload, timeout=30)
     response.raise_for_status()
     return response.json()
@@ -49,7 +51,7 @@ def main() -> None:
     )
     parser.add_argument(
         "--input",
-        default="input.json",
+        default="tests/input.json",
         help="Path to the JSON file containing sample payloads",
     )
     parser.add_argument(
@@ -84,7 +86,7 @@ def main() -> None:
         except requests.HTTPError as exc:
             print(f"Request failed (HTTP {exc.response.status_code}): {exc.response.text}")
             continue
-        except Exception as exc:  # pragma: no cover - simple helper script
+        except Exception as exc:
             print(f"Request failed: {exc}")
             continue
 

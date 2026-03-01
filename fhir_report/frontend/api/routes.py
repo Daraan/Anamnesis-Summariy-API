@@ -1,8 +1,11 @@
 from fastapi import APIRouter, HTTPException
 
-from ..models.questionnaire_response import AnamnesisRequest, AnamnesisResponse
-from ..services.fhir_parser import parse_questionnaire_response
-from ..services.text_generation import get_default_generator, TextGenerationError
+from fhir_report.frontend.models.questionnaire_response import AnamnesisRequest, AnamnesisResponse
+from fhir_report.services.fhir_parser import ParsedMedicalData
+from fhir_report.services.output.text_generation import (
+    get_default_generator,
+    TextGenerationError,
+)
 
 
 router = APIRouter()
@@ -11,9 +14,8 @@ router = APIRouter()
 @router.post("/anamnese", response_model=AnamnesisResponse)
 async def generate_anamnesis(payload: AnamnesisRequest) -> AnamnesisResponse:
     """Generate a German medical narrative from a FHIR QuestionnaireResponse."""
-
     try:
-        parsed = parse_questionnaire_response(
+        parsed = ParsedMedicalData.parse(
             payload.questionnaire_response,
             gender=payload.gender,
         )

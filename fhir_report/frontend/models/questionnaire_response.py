@@ -1,4 +1,5 @@
-from pydantic import BaseModel, Field
+# cSpell:ignore männlich weiblich innengeschlecht beeinflusst Formulierungen FHIR Rohformat generierte Anamnese Fließtext
+from pydantic import BaseModel, ConfigDict, Field
 from typing import Any, Literal
 
 
@@ -20,8 +21,7 @@ class AnamnesisRequest(BaseModel):
         description="FHIR QuestionnaireResponse (R4) im Rohformat.",
     )
 
-    class Config:
-        validate_by_name = True
+    model_config = ConfigDict(validate_by_name=True)
 
 
 class AnamnesisResponse(BaseModel):

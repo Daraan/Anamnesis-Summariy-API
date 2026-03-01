@@ -21,17 +21,17 @@ You are welcome and encouraged to use AI tools (e.g., GitHub Copilot, ChatGPT, C
 
 In medical settings, an **Anamnese** (medical history) is a comprehensive narrative that summarizes:
 
-- A patient's medical history  
-- Current complaints  
-- Risk factors  
-- Other relevant information  
+- A patient's medical history
+- Current complaints
+- Risk factors
+- Other relevant information
 
 This narrative is typically written by physicians based on structured questionnaire responses collected during patient intake.
 
 Your task is to build a Python application that:
 
-1. Reads a FHIR `QuestionnaireResponse` via a FastAPI-based REST API  
-2. Parses and extracts relevant medical information  
+1. Reads a FHIR `QuestionnaireResponse` via a FastAPI-based REST API
+2. Parses and extracts relevant medical information
 3. Generates a coherent German medical narrative text (Anamnese)
 
 ---
@@ -71,10 +71,10 @@ You are required to build a **FastAPI-based REST application**.
 
 Generate a coherent medical narrative in German that:
 
-- Uses proper medical terminology  
-- Writes in **Konjunktiv I** (subjunctive mood) for patient-reported information  
+- Uses proper medical terminology
+- Writes in **Konjunktiv I** (subjunctive mood) for patient-reported information
 
-Example:  
+Example:
 "Der Patient berichtet, die Beschwerden bestünden seit zwei Wochen."
 
 - Flows naturally as prose (not bullet points)
@@ -82,7 +82,7 @@ Example:
 - Uses gender-appropriate language based on the `gender` field
 - Is medically accurate and professional
 
-Note:  
+Note:
 You may use AI tools (e.g., OpenAI API, Claude API, or local models) to generate the narrative text.
 
 ---
@@ -164,10 +164,10 @@ You will receive an example input JSON similar to the one below:
 
 ## Evaluation Criteria
 
-1. **Data Handling & Interpretation (30%)**  
-2. **API Design & Structure (25%)**  
-3. **Text Quality (25%)**  
-4. **Code Quality (15%)**  
+1. **Data Handling & Interpretation (30%)**
+2. **API Design & Structure (25%)**
+3. **Text Quality (25%)**
+4. **Code Quality (15%)**
 5. **Testing & Reliability (5%)**
 
 ---
@@ -176,9 +176,9 @@ You will receive an example input JSON similar to the one below:
 
 Kindly submit the code as a **public GitHub repository**, including the following components:
 
-- Source code  
-- `README.md`  
-- Example output generated from the sample input  
+- Source code
+- `README.md`
+- Example output generated from the sample input
 - Tests (if implemented)
 
 If you have questions about assumptions, feel free to document them in your README.

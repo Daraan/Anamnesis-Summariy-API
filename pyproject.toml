@@ -3,7 +3,7 @@ requires = ["setuptools>=61"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "anamnese-generator-api"
+name = "fhir_report"
 version = "0.1.0"
 description = "FastAPI-based API that turns a FHIR QuestionnaireResponse into a German anamnesis text."
 readme = "README.md"
@@ -17,9 +17,10 @@ keywords = ["fastapi", "fhir", "questionnaire", "anamnesis", "medical"]
 # Core (always-installed) dependencies – mirrors requirements.txt minus commented lines
 dependencies = [
   "fastapi",
-  "uvicorn[standard]",
   "fhir.resources",
   "pydantic",
+  "typing_extensions",
+  "eval_type_backport; python_version < '3.10'",
 ]
 
 [project.optional-dependencies]
@@ -28,26 +29,62 @@ llm = [
   "transformers",
   "torch",
 ]
+tests = [
+  "httpx",
+  "requests",
+  "pytest",
+  "pyright",
+  "ruff",
+]
+server = [
+  "uvicorn[standard]",
+]
+
 
 [project.urls]
 "Homepage" = "https://example.com/anamnese-generator-api"
 
 [tool.setuptools]
-package-dir = {"" = "app"}
+package-dir = {"" = "."}
 
 [tool.setuptools.packages.find]
-where = ["app"]
+where = ["."]
+include = ["fhir_report*"]
 
 [tool.ruff]
-line-length = 88
+line-length = 120
 target-version = "py39"
-select = ["E", "F", "W"]
+
+[tool.ruff.lint]
+select = [
+  "E",
+  "F",
+  "W",
+  "ARG",
+  "B",
+  "BLE",
+  "C4", # comprehensions
+  "D20",
+  "RUF",
+  "RET",
+  "TRY",
+  "FURB",
+  "COM818",
+  "SIM",
+  "PERF",
+  "ICN",  # Import Conventions
+  "ISC",  # Implicit String Concat
+]
 ignore = [
   "E501", # line too long (often delegated to formatter)
+  "D203", "D205",
+  "RUF100", # Unused noqa
+  "RET504",  # assignment before return
+  "TRY003",
 ]
 
-[tool.ruff.isort]
-known-first-party = ["api", "core", "models", "services"]
+#[tool.ruff.isort]
+#known-first-party = ["api", "core", "models", "services"]
 
 [tool.pyright]
 pythonVersion = "3.9"
